@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Trading Simulation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+        }
+
+        .balance {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .trading-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .trade-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input, select {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .trade-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .btn-buy:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-sell {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+        }
+
+        .btn-sell:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 101, 101, 0.3);
+        }
+
+        .stock-search {
+            position: relative;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .search-result {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f7fafc;
+            transition: background-color 0.2s;
+        }
+
+        .search-result:hover {
+            background: #f7fafc;
+        }
+
+        .portfolio-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .portfolio-table th,
+        .portfolio-table td {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .portfolio-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .portfolio-table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .profit {
+            color: #48bb78;
+            font-weight: 600;
+        }
+
+        .loss {
+            color: #f56565;
+            font-weight: 600;
+        }
+
+        .market-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stock-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stock-symbol {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .stock-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .stock-change {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.95);
+            color: #4a5568;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .loading i {
+            font-size: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                text-align: center;
+            }
+            
+            .trade-buttons {
+                flex-direction: column;
+            }
+            
+            .portfolio-table {
+                font-size: 14px;
+            }
+            
+            .portfolio-table th,
+            .portfolio-table td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i> TradeSim Pro
+                </div>
+                <div class="user-info">
+                    <div>
+                        <i class="fas fa-user"></i>
+                        <span id="username">Welcome, Trader!</span>
+                    </div>
+                    <div class="balance">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span id="virtual-balance">$10,000.00</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('trading')">
+                <i class="fas fa-exchange-alt"></i> Trading
+            </div>
+            <div class="tab" onclick="switchTab('portfolio')">
+                <i class="fas fa-briefcase"></i> Portfolio
+            </div>
+            <div class="tab" onclick="switchTab('market')">
+                <i class="fas fa-chart-bar"></i> Market Data
+            </div>
+            <div class="tab" onclick="switchTab('history')">
+                <i class="fas fa-history"></i> History
+            </div>
+        </div>
+
+        <div id="trading-tab" class="tab-content active">
+            <div class="main-content">
+                <div class="card">
+                    <h2><i class="fas fa-shopping-cart"></i> Execute Trade</h2>
+                    <div class="trading-panel">
+                        <form class="trade-form" id="trade-form">
+                            <div class="form-group">
+                                <label for="stock-symbol">Stock Symbol</label>
+                                <div class="stock-search">
+                                    <input type="text" id="stock-symbol" placeholder="e.g., AAPL, GOOGL, MSFT" 
+                                           autocomplete="off" oninput="searchStocks(this.value)">
+                                    <div id="search-results" class="search-results"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="quantity">Quantity</label>
+                                <input type="number" id="quantity" min="1" placeholder="Number of shares">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Current Price: <span id="current-price">$0.00</span></label>
+                                <label>Total Cost: <span id="total-cost">$0.00</span></label>
+                            </div>
+                            
+                            <div class="trade-buttons">
+                                <button type="button" class="btn btn-buy" onclick="executeTrade('BUY')">
+                                    <i class="fas fa-arrow-up"></i> Buy
+                                </button>
+                                <button type="button" class="btn btn-sell" onclick="executeTrade('SELL')">
+                                    <i class="fas fa-arrow-down"></i> Sell
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-chart-line"></i> Stock Quote</h2>
+                    <div id="stock-quote" class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <p>Enter a stock symbol to view quote</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="portfolio-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-briefcase"></i> Your Portfolio</h2>
+                <div id="portfolio-content" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading portfolio...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="market-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-globe"></i> Market Overview</h2>
+                <div id="market-data" class="market-data">
+                    <!-- Market data will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="history-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Transaction History</h2>
+                <div id="history-content" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading transaction history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let stockCache = {};
+        let selectedStock = null;
+
+        // Popular stocks for search suggestions
+        const popularStocks = [
+            { symbol: 'AAPL', name: 'Apple Inc.' },
+            { symbol: 'GOOGL', name: 'Alphabet Inc.' },
+            { symbol: 'MSFT', name: 'Microsoft Corporation' },
+            { symbol: 'AMZN', name: 'Amazon.com Inc.' },
+            { symbol: 'TSLA', name: 'Tesla Inc.' },
+            { symbol: 'NVDA', name: 'NVIDIA Corporation' },
+            { symbol: 'META', name: 'Meta Platforms Inc.' },
+            { symbol: 'NFLX', name: 'Netflix Inc.' },
+            { symbol: 'AMD', name: 'Advanced Micro Devices' },
+            { symbol: 'INTC', name: 'Intel Corporation' }
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            loadMarketData();
+        });
+
+        function initializeApp() {
+            // Simulate user login (in real app, this would come from authentication)
+            currentUser = {
+                id: 1,
+                username: 'demo_trader',
+                balance: 10000.00
+            };
+            
+            updateUserInterface();
+            loadPortfolio();
+            loadTransactionHistory();
+        }
+
+        function updateUserInterface() {
+            document.getElementById('username').textContent = `Welcome, ${currentUser.username}!`;
+            document.getElementById('virtual-balance').textContent = `${currentUser.balance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+            
+            // Load data for specific tabs
+            if (tabName === 'portfolio') {
+                loadPortfolio();
+            } else if (tabName === 'history') {
+                loadTransactionHistory();
+            } else if (tabName === 'market') {
+                loadMarketData();
+            }
+        }
+
+        function searchStocks(query) {
+            const resultsContainer = document.getElementById('search-results');
+            
+            if (!query.trim()) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            const filtered = popularStocks.filter(stock => 
+                stock.symbol.toLowerCase().includes(query.toLowerCase()) ||
+                stock.name.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            if (filtered.length > 0) {
+                resultsContainer.innerHTML = filtered.map(stock => `
+                    <div class="search-result" onclick="selectStock('${stock.symbol}', '${stock.name}')">
+                        <strong>${stock.symbol}</strong> - ${stock.name}
+                    </div>
+                `).join('');
+                resultsContainer.style.display = 'block';
+            } else {
+                resultsContainer.style.display = 'none';
+            }
+        }
+
+        function selectStock(symbol, name) {
+            document.getElementById('stock-symbol').value = symbol;
+            document.getElementById('search-results').style.display = 'none';
+            selectedStock = { symbol, name };
+            getStockQuote(symbol);
+            updateTotalCost();
+        }
+
+        async function getStockQuote(symbol) {
+            try {
+                // Check cache first
+                if (stockCache[symbol] && Date.now() - stockCache[symbol].timestamp < 300000) {
+                    displayStockQuote(stockCache[symbol]);
+                    return stockCache[symbol];
+                }
+                
+                // Simulate API call with mock data
+                const mockPrice = 100 + (symbol.charCodeAt(0) * 3.14) + (Math.random() * 50);
+                const mockChange = (Math.random() - 0.5) * 10;
+                
+                const stockData = {
+                    symbol: symbol,
+                    price: mockPrice,
+                    change: mockChange,
+                    changePercent: ((mockChange / mockPrice) * 100).toFixed(2),
+                    timestamp: Date.now()
+                };
+                
+                stockCache[symbol] = stockData;
+                displayStockQuote(stockData);
+                return stockData;
+                
+            } catch (error) {
+                console.error('Error fetching stock quote:', error);
+                showNotification('Error fetching stock data', 'error');
+            }
+        }
+
+        function displayStockQuote(stockData) {
+            const quoteContainer = document.getElementById('stock-quote');
+            const changeClass = stockData.change >= 0 ? 'profit' : 'loss';
+            const changeIcon = stockData.change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+            
+            quoteContainer.innerHTML = `
+                <div class="stock-card">
+                    <div class="stock-symbol">${stockData.symbol}</div>
+                    <div class="stock-price">${stockData.price.toFixed(2)}</div>
+                    <div class="stock-change ${changeClass}">
+                        <i class="fas ${changeIcon}"></i>
+                        ${stockData.change >= 0 ? '+' : ''}${stockData.change.toFixed(2)} (${stockData.changePercent}%)
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('current-price').textContent = `${stockData.price.toFixed(2)}`;
+            updateTotalCost();
+        }
+
+        function updateTotalCost() {
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const priceText = document.getElementById('current-price').textContent;
+            const price = parseFloat(priceText.replace(', '')) || 0;
+            const totalCost = quantity * price;
+            
+            document.getElementById('total-cost').textContent = `${totalCost.toFixed(2)}`;
+        }
+
+        // Update total cost when quantity changes
+        document.getElementById('quantity').addEventListener('input', updateTotalCost);
+
+        async function executeTrade(type) {
+            const symbol = document.getElementById('stock-symbol').value.toUpperCase();
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            if (!symbol || !quantity) {
+                showNotification('Please enter stock symbol and quantity', 'error');
+                return;
+            }
+            
+            try {
+                // Get current stock price
+                const stockData = await getStockQuote(symbol);
+                const totalCost = quantity * stockData.price;
+                
+                if (type === 'BUY') {
+                    if (totalCost > currentUser.balance) {
+                        showNotification('Insufficient balance for this trade', 'error');
+                        return;
+                    }
+                    
+                    // Execute buy order
+                    currentUser.balance -= totalCost;
+                    showNotification(`Successfully bought ${quantity} shares of ${symbol}`, 'success');
+                    
+                } else if (type === 'SELL') {
+                    // For demo purposes, assume user has enough shares
+                    currentUser.balance += totalCost;
+                    showNotification(`Successfully sold ${quantity} shares of ${symbol}`, 'success');
+                }
+                
+                updateUserInterface();
+                loadPortfolio();
+                
+                // Clear form
+                document.getElementById('trade-form').reset();
+                document.getElementById('current-price').textContent = '$0.00';
+                document.getElementById('total-cost').textContent = '$0.00';
+                
+            } catch (error) {
+                console.error('Trade execution error:', error);
+                showNotification('Trade execution failed', 'error');
+            }
+        }
+
+        function loadPortfolio() {
+            // Simulate portfolio data
+            const mockPortfolio = [
+                { symbol: 'AAPL', name: 'Apple Inc.', quantity: 10, avgPrice: 150.00, currentPrice: 155.30, change: 5.30 },
+                { symbol: 'GOOGL', name: 'Alphabet Inc.', quantity: 5, avgPrice: 2800.00, currentPrice: 2750.50, change: -49.50 },
+                { symbol: 'MSFT', name: 'Microsoft Corporation', quantity: 15, avgPrice: 300.00, currentPrice: 320.75, change: 20.75 }
+            ];
+            
+            const portfolioContent = document.getElementById('portfolio-content');
+            
+            if (mockPortfolio.length === 0) {
+                portfolioContent.innerHTML = '<p>Your portfolio is empty. Start trading to see your holdings here.</p>';
+                return;
+            }
+            
+            let totalValue = 0;
+            let totalCost = 0;
+            
+            const tableHTML = `
+                <table class="portfolio-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Name</th>
+                            <th>Quantity</th>
+                            <th>Avg Price</th>
+                            <th>Current Price</th>
+                            <th>Market Value</th>
+                            <th>P&L</th>
+                            <th>P&L %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mockPortfolio.map(stock => {
+                            const marketValue = stock.quantity * stock.currentPrice;
+                            const costBasis = stock.quantity * stock.avgPrice;
+                            const pnl = marketValue - costBasis;
+                            const pnlPercent = ((pnl / costBasis) * 100);
+                            
+                            totalValue += marketValue;
+                            totalCost += costBasis;
+                            
+                            return `
+                                <tr>
+                                    <td><strong>${stock.symbol}</strong></td>
+                                    <td>${stock.name}</td>
+                                    <td>${stock.quantity}</td>
+                                    <td>${stock.avgPrice.toFixed(2)}</td>
+                                    <td>${stock.currentPrice.toFixed(2)}</td>
+                                    <td>${marketValue.toFixed(2)}</td>
+                                    <td class="${pnl >= 0 ? 'profit' : 'loss'}">
+                                        ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}
+                                    </td>
+                                    <td class="${pnl >= 0 ? 'profit' : 'loss'}">
+                                        ${pnl >= 0 ? '+' : ''}${pnlPercent.toFixed(2)}%
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 15px;">
+                    <h3>Portfolio Summary</h3>
+                    <p><strong>Total Market Value:</strong> ${totalValue.toFixed(2)}</p>
+                    <p><strong>Total Cost Basis:</strong> ${totalCost.toFixed(2)}</p>
+                    <p class="${(totalValue - totalCost) >= 0 ? 'profit' : 'loss'}">
+                        <strong>Total P&L:</strong> ${(totalValue - totalCost) >= 0 ? '+' : ''}${(totalValue - totalCost).toFixed(2)}
+                        (${(((totalValue - totalCost) / totalCost) * 100).toFixed(2)}%)
+                    </p>
+                </div>
+            `;
+            
+            portfolioContent.innerHTML = tableHTML;
+        }
+
+        function loadTransactionHistory() {
+            // Simulate transaction history
+            const mockTransactions = [
+                { date: '2024-08-20', symbol: 'AAPL', type: 'BUY', quantity: 10, price: 150.00, total: 1500.00 },
+                { date: '2024-08-19', symbol: 'GOOGL', type: 'BUY', quantity: 5, price: 2800.00, total: 14000.00 },
+                { date: '2024-08-18', symbol: 'MSFT', type: 'BUY', quantity: 15, price: 300.00, total: 4500.00 },
+                { date: '2024-08-17', symbol: 'TSLA', type: 'SELL', quantity: 8, price: 250.00, total: 2000.00 }
+            ];
+            
+            const historyContent = document.getElementById('history-content');
+            
+            if (mockTransactions.length === 0) {
+                historyContent.innerHTML = '<p>No transaction history available.</p>';
+                return;
+            }
+            
+            const tableHTML = `
+                <table class="portfolio-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Symbol</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mockTransactions.map(transaction => `
+                            <tr>
+                                <td>${transaction.date}</td>
+                                <td><strong>${transaction.symbol}</strong></td>
+                                <td>
+                                    <span class="${transaction.type === 'BUY' ? 'profit' : 'loss'}">
+                                        <i class="fas fa-arrow-${transaction.type === 'BUY' ? 'up' : 'down'}"></i>
+                                        ${transaction.type}
+                                    </span>
+                                </td>
+                                <td>${transaction.quantity}</td>
+                                <td>${transaction.price.toFixed(2)}</td>
+                                <td>${transaction.total.toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            historyContent.innerHTML = tableHTML;
+        }
+
+        function loadMarketData() {
+            const marketDataContainer = document.getElementById('market-data');
+            
+            // Generate market data for popular stocks
+            const marketStocks = popularStocks.slice(0, 6).map(stock => {
+                const basePrice = 100 + (stock.symbol.charCodeAt(0) * 3.14);
+                const change = (Math.random() - 0.5) * 20;
+                const price = basePrice + change;
+                
+                return {
+                    ...stock,
+                    price: price,
+                    change: change,
+                    changePercent: ((change / basePrice) * 100).toFixed(2)
+                };
+            });
+            
+            marketDataContainer.innerHTML = marketStocks.map(stock => {
+                const changeClass = stock.change >= 0 ? 'profit' : 'loss';
+                const changeIcon = stock.change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+                
+                return `
+                    <div class="stock-card" onclick="selectStock('${stock.symbol}', '${stock.name}'); switchTab('trading');">
+                        <div class="stock-symbol">${stock.symbol}</div>
+                        <div class="stock-price">${stock.price.toFixed(2)}</div>
+                        <div class="stock-change ${changeClass}">
+                            <i class="fas ${changeIcon}"></i>
+                            ${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)} (${stock.changePercent}%)
+                        </div>
+                        <div style="font-size: 12px; color: #718096; margin-top: 5px;">
+                            ${stock.name}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(event) {
+            const searchResults = document.getElementById('search-results');
+            const stockSearch = document.querySelector('.stock-search');
+            
+            if (!stockSearch.contains(event.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Auto-refresh market data every 30 seconds
+        setInterval(() => {
+            if (document.getElementById('market-tab').classList.contains('active')) {
+                loadMarketData();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
